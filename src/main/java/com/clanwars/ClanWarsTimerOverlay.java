@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import javax.inject.Inject;
 import net.runelite.client.ui.overlay.OverlayPanel;
+import net.runelite.client.ui.overlay.components.ComponentConstants;
 import net.runelite.client.ui.overlay.components.LineComponent;
 import net.runelite.client.ui.overlay.components.TitleComponent;
 
@@ -33,16 +34,32 @@ public class ClanWarsTimerOverlay extends OverlayPanel
 
 		setPosition(config.overlayPosition());
 
-		panelComponent.getChildren().add(TitleComponent.builder()
-				.text("Clan Wars Timer")
-				.color(Color.WHITE)
-				.build());
+		if (config.compactDisplay())
+		{
+			String timeRemaining = plugin.getFormattedTimeRemaining();
+			int textWidth = graphics.getFontMetrics().stringWidth(timeRemaining);
+			panelComponent.setPreferredSize(new Dimension(textWidth + 10, 0));
 
-		panelComponent.getChildren().add(LineComponent.builder()
-				.left("Walls drop")
-				.right(plugin.getFormattedTimeRemaining())
-				.rightColor(config.textColor())
-				.build());
+			panelComponent.getChildren().add(TitleComponent.builder()
+					.text(timeRemaining)
+					.color(config.textColor())
+					.build());
+		}
+		else
+		{
+			panelComponent.setPreferredSize(new Dimension(ComponentConstants.STANDARD_WIDTH, 0));
+
+			panelComponent.getChildren().add(TitleComponent.builder()
+					.text("Clan Wars Timer")
+					.color(Color.WHITE)
+					.build());
+
+			panelComponent.getChildren().add(LineComponent.builder()
+					.left("Walls drop")
+					.right(plugin.getFormattedTimeRemaining())
+					.rightColor(config.textColor())
+					.build());
+		}
 
 		return super.render(graphics);
 	}

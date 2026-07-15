@@ -8,7 +8,6 @@ import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.MessageNode;
 import net.runelite.api.SoundEffectID;
-import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -73,17 +72,6 @@ public class ClanWarsTimerPlugin extends Plugin
         active = false;
         ticksRemaining = 0;
         alertPlayed = false;
-    }
-
-    @Subscribe
-    public void onGameStateChanged(GameStateChanged gameStateChanged)
-    {
-        if (gameStateChanged.getGameState() == GameState.LOADING
-                || gameStateChanged.getGameState() == GameState.HOPPING
-                || gameStateChanged.getGameState() == GameState.LOGIN_SCREEN)
-        {
-            reset();
-        }
     }
 
     @Subscribe
