@@ -159,8 +159,12 @@ public class ClanWarsTimerPlugin extends Plugin
                 .toLowerCase(Locale.ENGLISH)
                 .trim();
 
-        return normalized.contains("has initiated a battle")
+        boolean nonChallengerMessage = normalized.contains("has initiated a battle")
                 && normalized.contains("clan wars challenge area");
+
+        boolean challengerMessage = normalized.contains("is being invited to join");
+
+        return nonChallengerMessage || challengerMessage;
     }
 
     private boolean isNewer(MessageNode candidate, MessageNode current)
