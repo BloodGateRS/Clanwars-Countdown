@@ -67,10 +67,21 @@ public interface ClanWarsTimerConfig extends Config
 	}
 
 	@ConfigItem(
+			keyName = "compactDisplay",
+			name = "Compact display",
+			description = "Show only the remaining time, without the title and label",
+			position = 5
+	)
+	default boolean compactDisplay()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 			keyName = "overlayPosition",
 			name = "Overlay position",
 			description = "Where the overlay is displayed",
-			position = 5
+			position = 6
 	)
 	default OverlayPosition overlayPosition()
 	{
