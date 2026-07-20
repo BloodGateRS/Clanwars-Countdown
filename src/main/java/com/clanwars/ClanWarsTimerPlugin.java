@@ -5,9 +5,8 @@ import java.util.Locale;
 import javax.inject.Inject;
 import lombok.Getter;
 import net.runelite.api.Client;
-import net.runelite.api.GameState;
-import net.runelite.api.MessageNode;
 import net.runelite.api.SoundEffectID;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -44,8 +43,6 @@ public class ClanWarsTimerPlugin extends Plugin
     private boolean active = false;
 
     private boolean alertPlayed = false;
-    private int lastBattleMessageId = -1;
-    private int lastBattleMessageTimestamp = -1;
 
     @Provides
     ClanWarsTimerConfig provideConfig(ConfigManager configManager)
@@ -75,10 +72,17 @@ public class ClanWarsTimerPlugin extends Plugin
     }
 
     @Subscribe
+    public void onChatMessage(ChatMessage event)
+    {
+        if (isBattleStartMessage(event.getMessage()))
+        {
+            startTimer();
+        }
+    }
+
+    @Subscribe
     public void onGameTick(GameTick tick)
     {
-        checkForBattleStartMessage();
-
         if (!active)
         {
             return;
@@ -115,40 +119,8 @@ public class ClanWarsTimerPlugin extends Plugin
         return String.format("%d:%02d", secondsRemaining / 60, secondsRemaining % 60);
     }
 
-    private void checkForBattleStartMessage()
+    private boolean isBattleStartMessage(String message)
     {
-        if (client.getGameState() != GameState.LOGGED_IN)
-        {
-            return;
-        }
-
-        MessageNode newestBattleMessage = null;
-        for (MessageNode messageNode : client.getMessages())
-        {
-            if (messageNode == null || !isBattleStartMessage(messageNode))
-            {
-                continue;
-            }
-
-            if (newestBattleMessage == null || isNewer(messageNode, newestBattleMessage))
-            {
-                newestBattleMessage = messageNode;
-            }
-        }
-
-        if (newestBattleMessage == null || !isNewerThanLastProcessed(newestBattleMessage))
-        {
-            return;
-        }
-
-        lastBattleMessageId = newestBattleMessage.getId();
-        lastBattleMessageTimestamp = newestBattleMessage.getTimestamp();
-        startTimer();
-    }
-
-    private boolean isBattleStartMessage(MessageNode messageNode)
-    {
-        String message = messageNode.getValue();
         if (message == null)
         {
             return false;
@@ -159,32 +131,11 @@ public class ClanWarsTimerPlugin extends Plugin
                 .toLowerCase(Locale.ENGLISH)
                 .trim();
 
-        boolean nonChallengerMessage = normalized.contains("has initiated a battle")
-                && normalized.contains("clan wars challenge area");
+        boolean nonChallengerMessage = normalized.contains("has initiated a battle");
 
         boolean challengerMessage = normalized.contains("is being invited to join");
 
         return nonChallengerMessage || challengerMessage;
-    }
-
-    private boolean isNewer(MessageNode candidate, MessageNode current)
-    {
-        if (candidate.getTimestamp() != current.getTimestamp())
-        {
-            return candidate.getTimestamp() > current.getTimestamp();
-        }
-
-        return candidate.getId() > current.getId();
-    }
-
-    private boolean isNewerThanLastProcessed(MessageNode messageNode)
-    {
-        if (messageNode.getTimestamp() != lastBattleMessageTimestamp)
-        {
-            return messageNode.getTimestamp() > lastBattleMessageTimestamp;
-        }
-
-        return messageNode.getId() > lastBattleMessageId;
     }
 
     private void startTimer()
